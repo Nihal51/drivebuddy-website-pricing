@@ -63,7 +63,10 @@ service cloud.firestore {
     }
 
     function isServedCity(value) {
-      return value in ['Raipur', 'Bhilai', 'Durg', 'Bilaspur'];
+      // The four cities, then the book-ahead towns in the booking form (lib/local-seo.ts).
+      return value in ['Raipur', 'Bhilai', 'Durg', 'Bilaspur',
+        'Rajnandgaon', 'Mahasamund', 'Janjgir-Champa', 'Dhamtari',
+        'Korba', 'Raigarh', 'Ambikapur', 'Jagdalpur', 'Other place in Chhattisgarh'];
     }
 
     // Numbers an admin blocked from /admin (spam, abuse): no new bookings or

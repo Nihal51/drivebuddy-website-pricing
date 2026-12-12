@@ -582,6 +582,11 @@ describe('customer updates', () => {
       ['Ramesh', 'https://thedrivebuddy.in/review/bhilai/'],
     );
     assert.equal(env.store.docs.get('bookings/b1').reviewAsked.stringValue, 'sent');
+    const other = env.ctx.whatsappReview({
+      booking: { phone: '9111473929', name: 'Asha', city: 'Other place in Chhattisgarh' },
+      template: 'review_request', language: 'en', siteUrl: 'https://thedrivebuddy.in',
+    });
+    assert.equal(other.template.components[0].parameters[1].text, 'https://thedrivebuddy.in/review/raipur/');
   });
 
   test('the app booking is labelled in Telegram and in the timeline', () => {

@@ -68,4 +68,6 @@ test('the review request links to the booking city’s review page', () => {
 
 test('a booking without a city goes to the main (Raipur) review page', () => {
   assert.equal(reviewLink('https://thedrivebuddy.in', ' '), 'https://thedrivebuddy.in/review/raipur/');
+  assert.equal(reviewLink('https://thedrivebuddy.in', 'Other place in Chhattisgarh'), 'https://thedrivebuddy.in/review/raipur/');
+  assert.equal(reviewLink('https://thedrivebuddy.in', 'Janjgir-Champa'), 'https://thedrivebuddy.in/review/janjgir-champa/');
 });

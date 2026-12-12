@@ -75,8 +75,11 @@ export function driverAssignedMessage(m: DriverAssignedInput, lang: MessageLangu
  * city's Google review box (site-settings.ts → google.cityReviews). The alerts
  * robot builds the same link (apps-script/Code.js, whatsappReview).
  */
-export const reviewLink = (siteUrl: string, city: string) =>
-  `${siteUrl.replace(/\/+$/, '')}/review/${city.trim().toLowerCase() || 'raipur'}/`;
+export function reviewLink(siteUrl: string, city: string) {
+  const slug = city.trim().toLowerCase();
+  // "Other place in Chhattisgarh" (or no city) has no page of its own: the main profile.
+  return `${siteUrl.replace(/\/+$/, '')}/review/${/^[a-z-]+$/.test(slug) ? slug : 'raipur'}/`;
+}
 
 /** Asks every customer the same way, happy or not: Google does not allow asking only the happy ones. */
 export function reviewRequestMessage(m: ReviewRequestInput, lang: MessageLanguage): string {

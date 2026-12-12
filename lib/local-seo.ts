@@ -222,6 +222,11 @@ export const towns: Town[] = [
   },
 ];
 
+/** Towns customers can pick as their city in the booking form (also in firestore.rules → isServedCity). */
+export const bookAheadTowns = towns.filter((t) => t.bookAhead);
+/** The last choice in the booking form's city list: any other town or village, written into the pickup address. */
+export const OTHER_PLACE = 'Other place in Chhattisgarh';
+
 /* ---------------------------------------------------------------- localities */
 
 export type Locality = {

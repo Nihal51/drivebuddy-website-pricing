@@ -528,7 +528,8 @@ function whatsappAssigned(c) {
 function whatsappReview(c) {
   var b = c.booking;
   var d = String(b.phone == null ? '' : b.phone).replace(/\D/g, '').slice(-10);
-  var city = String(b.city == null ? '' : b.city).trim().toLowerCase() || 'raipur';
+  var city = String(b.city == null ? '' : b.city).trim().toLowerCase();
+  if (!/^[a-z-]+$/.test(city)) city = 'raipur'; // "Other place in Chhattisgarh": the main profile
   var text = function (v) { return { type: 'text', text: oneLine(v) }; };
   return {
     messaging_product: 'whatsapp',

@@ -217,7 +217,7 @@ export default async function PlacePage({ params }: Props) {
         where={p.name}
         note={
           far
-            ? `Choose ${c.name} as the city and write your ${p.name} address as the pickup — we call you back to confirm the time and price.`
+            ? `Choose ${p.name} as your city — we call you back to confirm the time and price.`
             : undefined
         }
       />

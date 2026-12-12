@@ -5,6 +5,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { PageHero } from '@/components/sections/PageHero';
 import { ButtonAnchor } from '@/components/ui/Button';
 import { cities } from '@/lib/content';
+import { bookAheadTowns } from '@/lib/local-seo';
 import { breadcrumbSchema } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
 import { reviewHrefFor, site } from '@/lib/site';
@@ -16,15 +17,18 @@ import { reviewHrefFor, site } from '@/lib/site';
  * collecting reviews the day its link is pasted there — no change to the
  * messages or the robot. Kept out of search results.
  */
+/** Every city a booking can carry: the four cities and the book-ahead towns. */
+const reviewPlaces = [...cities, ...bookAheadTowns].map(({ slug, name }) => ({ slug, name }));
+
 export function generateStaticParams() {
-  return cities.map((c) => ({ city: c.slug }));
+  return reviewPlaces.map((c) => ({ city: c.slug }));
 }
 
 export const dynamicParams = false;
 
 type Props = { params: Promise<{ city: string }> };
 
-const cityOf = (slug: string) => cities.find((c) => c.slug === slug);
+const cityOf = (slug: string) => reviewPlaces.find((c) => c.slug === slug);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = cityOf((await params).city);
