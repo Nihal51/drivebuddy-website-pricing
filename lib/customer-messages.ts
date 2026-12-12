@@ -26,6 +26,14 @@ export type DriverAssignedInput = {
 
 export type MessageLanguage = 'en' | 'hi';
 
+export type ReviewRequestInput = {
+  customerName: string;
+  /** The booking's city, e.g. "Raipur". */
+  city: string;
+  /** The site's address, e.g. "https://thedrivebuddy.in". */
+  siteUrl: string;
+};
+
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || '';
 
 export function driverAssignedMessage(m: DriverAssignedInput, lang: MessageLanguage): string {
@@ -58,6 +66,38 @@ export function driverAssignedMessage(m: DriverAssignedInput, lang: MessageLangu
     `Pickup: ${m.pickup}`,
     '',
     `${driverFirst} will call you before reaching. Any questions? Call or WhatsApp us on ${m.helpPhone}.`,
+    '— DriveBuddy',
+  ].join('\n');
+}
+
+/**
+ * Our short link for the booking's city, /review/<city>/, which opens that
+ * city's Google review box (site-settings.ts → google.cityReviews). The alerts
+ * robot builds the same link (apps-script/Code.js, whatsappReview).
+ */
+export const reviewLink = (siteUrl: string, city: string) =>
+  `${siteUrl.replace(/\/+$/, '')}/review/${city.trim().toLowerCase() || 'raipur'}/`;
+
+/** Asks every customer the same way, happy or not: Google does not allow asking only the happy ones. */
+export function reviewRequestMessage(m: ReviewRequestInput, lang: MessageLanguage): string {
+  const name = firstName(m.customerName);
+  const link = reviewLink(m.siteUrl, m.city);
+  if (lang === 'hi') {
+    return [
+      `नमस्ते ${name},`,
+      'DriveBuddy चुनने के लिए धन्यवाद। आपकी यात्रा कैसी रही?',
+      '',
+      'Google पर अपना अनुभव लिख दीजिए — एक मिनट लगेगा, और दूसरे परिवारों को भरोसेमंद ड्राइवर ढूँढने में मदद मिलेगी:',
+      link,
+      '— DriveBuddy',
+    ].join('\n');
+  }
+  return [
+    `Hello ${name},`,
+    'Thank you for choosing DriveBuddy. How was your trip?',
+    '',
+    'Please share your experience in a quick Google review — it takes a minute and helps other families find a safe driver:',
+    link,
     '— DriveBuddy',
   ].join('\n');
 }

@@ -31,7 +31,7 @@ import { QuoteCalculator } from '@/components/admin/QuoteCalculator';
 import { TripClock } from '@/components/admin/TripClock';
 import { WhatsappIcon } from '@/components/icons';
 import { addBookingNote, blockPhone, changeBookingStatus, isPhoneBlocked, unblockPhone } from '@/lib/admin';
-import { driverAssignedMessage, type MessageLanguage } from '@/lib/customer-messages';
+import { driverAssignedMessage, reviewRequestMessage, type MessageLanguage } from '@/lib/customer-messages';
 import { site } from '@/lib/site';
 import { tripSummary } from '@/lib/trip';
 import {
@@ -506,46 +506,76 @@ function BlockNumber({ phone, user }: { phone: string; user: User }) {
 
 /* ------------------------------------------------------- tell the customer */
 
-/**
- * One tap opens WhatsApp to the customer with the driver's name, number and
- * trip time already typed — press Send. Free; no WhatsApp Business API needed.
- */
-function TellCustomer({ b }: { b: Booking }) {
-  const driver = b.assignedDriver;
-  if (!driver) return null;
-  const phone = String(b.phone ?? '').replace(/\D/g, '').slice(-10);
-  const link = (lang: MessageLanguage) => {
-    const text = driverAssignedMessage(
-      {
-        customerName: b.name,
-        bookingRef: b.ref ?? '',
-        driverName: driver.name,
-        driverPhone: prettyPhone(driver.phone),
-        when: formatPreferred(b.preferredTime),
-        pickup: b.pickup,
-        helpPhone: prettyPhone(site.phone),
-      },
-      lang,
-    );
-    return `https://wa.me/91${phone}?text=${encodeURIComponent(text)}`;
-  };
+/** One tap opens WhatsApp to the customer with a message already typed — a person presses Send. Free. */
+function OneTapWhatsapp({
+  phone,
+  title,
+  hint,
+  text,
+}: {
+  phone: string;
+  title: string;
+  hint: string;
+  text: (lang: MessageLanguage) => string;
+}) {
+  const to = String(phone ?? '').replace(/\D/g, '').slice(-10);
+  const href = (lang: MessageLanguage) => `https://wa.me/91${to}?text=${encodeURIComponent(text(lang))}`;
   const cls =
     'border-border-strong bg-bg hover:bg-surface inline-flex h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold';
   return (
     <div className="bg-accent-subtle border-accent-border rounded-xl border p-3">
-      <p className="text-sm font-semibold">Tell the customer their driver is coming</p>
-      <p className="text-fg-subtle mt-0.5 text-xs">Opens WhatsApp with the driver’s name, number and time typed in. You press Send.</p>
+      <p className="text-sm font-semibold">{title}</p>
+      <p className="text-fg-subtle mt-0.5 text-xs">{hint}</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
-        <a href={link('en')} target="_blank" rel="noopener noreferrer" className={cls}>
+        <a href={href('en')} target="_blank" rel="noopener noreferrer" className={cls}>
           <WhatsappIcon className="size-4" />
           English
         </a>
-        <a href={link('hi')} target="_blank" rel="noopener noreferrer" className={cls}>
+        <a href={href('hi')} target="_blank" rel="noopener noreferrer" className={cls}>
           <WhatsappIcon className="size-4" />
           हिंदी
         </a>
       </div>
     </div>
+  );
+}
+
+/** The driver's name, number and trip time; no WhatsApp Business API needed. */
+function TellCustomer({ b }: { b: Booking }) {
+  const driver = b.assignedDriver;
+  if (!driver) return null;
+  return (
+    <OneTapWhatsapp
+      phone={b.phone}
+      title="Tell the customer their driver is coming"
+      hint="Opens WhatsApp with the driver’s name, number and time typed in. You press Send."
+      text={(lang) =>
+        driverAssignedMessage(
+          {
+            customerName: b.name,
+            bookingRef: b.ref ?? '',
+            driverName: driver.name,
+            driverPhone: prettyPhone(driver.phone),
+            when: formatPreferred(b.preferredTime),
+            pickup: b.pickup,
+            helpPhone: prettyPhone(site.phone),
+          },
+          lang,
+        )
+      }
+    />
+  );
+}
+
+/** After the trip: a Google review request with the link for the booking's city (site-settings.ts → google.cityReviews). */
+function AskForReview({ b }: { b: Booking }) {
+  return (
+    <OneTapWhatsapp
+      phone={b.phone}
+      title="Ask for a Google review"
+      hint="Ask every customer, happy or not — Google does not allow asking only happy ones. Once the robot’s review message is set up, it sends this by itself."
+      text={(lang) => reviewRequestMessage({ customerName: b.name, city: b.city, siteUrl: site.url }, lang)}
+    />
   );
 }
 
@@ -647,6 +677,11 @@ function BookingDetail({
           {b.status === 'assigned' && b.assignedDriver && (
             <div className="col-span-2">
               <TellCustomer b={b} />
+            </div>
+          )}
+          {b.status === 'completed' && (
+            <div className="col-span-2">
+              <AskForReview b={b} />
             </div>
           )}
           {b.status === 'cancelled' && b.cancelReason && (

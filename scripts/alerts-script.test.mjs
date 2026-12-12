@@ -560,6 +560,30 @@ describe('customer updates', () => {
     assert.equal(b.whatsappKey.stringValue, 'assigned:d2');
   });
 
+  test('a completed trip gets one Google review request for its city, only once the template is set', () => {
+    env.props.set('WHATSAPP_TOKEN', 'EAAG-test');
+    env.props.set('WHATSAPP_PHONE_ID', '1234567890');
+    seedBooking(env.store, 'b1', { extra: { ref: s('DB-1001'), name: s('Ramesh Kumar Sahu'), city: s('Bhilai') } });
+    adminSets('b1', { status: s('completed') });
+    env.ctx.tick();
+    assert.equal(env.whatsapps.length, 0);
+
+    env.props.set('REVIEW_TEMPLATE', 'review_request');
+    adminSets('b1', { notes: s('paid cash') });
+    env.ctx.tick();
+    adminSets('b1', { notes: s('paid cash, said thanks') });
+    env.ctx.tick();
+    assert.equal(env.whatsapps.length, 1);
+    const w = env.whatsapps[0];
+    assert.equal(w.body.to, '919111473929');
+    assert.equal(w.body.template.name, 'review_request');
+    assert.deepEqual(
+      w.body.template.components[0].parameters.map((p) => p.text),
+      ['Ramesh', 'https://thedrivebuddy.in/review/bhilai/'],
+    );
+    assert.equal(env.store.docs.get('bookings/b1').reviewAsked.stringValue, 'sent');
+  });
+
   test('the app booking is labelled in Telegram and in the timeline', () => {
     seedBooking(env.store, 'b1', { extra: { source: s('app') } });
     env.ctx.processBookings_();
